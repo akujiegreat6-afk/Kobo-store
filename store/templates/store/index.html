@@ -1,0 +1,180 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kobo Supply</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'store/favicon.svg' %}">
+</head>
+<body>
+    <header class="topbar">
+         <h1>Kobo Supply</h1>
+    <p>Cart: <span id="cart-count">0</span> items</p>
+
+    <nav>
+        {%if user.is_authenticated %}
+        <span>Hi, {{user.username}}</span>
+        <form method="post" action="/accounts/logout/" style="display: inline;">
+         {% csrf_token %}
+        <button type="submit">Log out</button>
+        </form>
+          {% else %}
+          <a href="/accounts/login/">Log in</a> | <a href="/signup/">Sign up</a>
+          <a href="/my_orders/">My orders</a>
+          {% endif %}
+    </nav>
+    </header>
+   
+    <main class="layout">
+     <section>
+        <input id="search" placeholder="Search products">
+      
+       <div id="buttons">
+        <button data-cat="All">All</button>
+        <button data-cat="Bags">Bags</button>
+        <button data-cat="Tech">Tech</button>
+        <button data-cat="Fashion">Fashion</button>
+        <button data-cat="Home">Home</button>
+       </div>
+
+       <div id="grid"></div>
+     </section>
+
+    <aside class="panel">
+      <h2>Your cart</h2>
+      <div id="cart"></div>
+      <p>Total: <strong id="cart-total">₦0</strong></p>
+
+      <h3>Checkout</h3>  
+      <input id="customer-name" placeholder="Full name">
+      <input id="customer-phone" placeholder="Phone number">
+      <input id="customer-email" type="email" placeholder="Email address">
+      <textarea id="customer-address" placeholder="Delivery address"></textarea>
+      <button id="place-order">Place order</button>
+    <p id="order-message"></p> 
+        </aside>
+    </main>
+    
+    
+    <script>
+        let products = [];
+        let currentCategory = "All";
+        let searchTerm = "";
+        let cart = [];
+          
+        function applyFilters() {
+            const result = products.filter(p => (currentCategory === "All" || p.category === currentCategory) && (p.name.toLowerCase().includes(searchTerm)));
+            showProducts(result);
+        }
+
+        function showProducts(list) {
+           const grid = document.getElementById("grid");
+        grid.innerHTML = list.map(p => `
+           <div class="card">
+            ${p.image ? `<img class="thumb" src="${p.image}" alt="${p.name}">` : `<div class="thumb"></div>`}
+            <h3>${p.name}</h3>
+            <p>${p.category}</p>
+            <strong>₦${p.price.toLocaleString()}</strong>
+            <p>${p.in_stock ? "" : "Out of stock"}</p>
+            <button class="add-btn" data-id="${p.id}" ${p.in_stock ? "" : "disabled"}>
+                Add to Cart
+            </button>
+            </div>
+            `).join("");
+        }
+
+        document.getElementById("cart").addEventListener("click", e => {
+            const id = Number(e.target.dataset.remove);
+            if (!id) return;
+            cart = cart.filter(item => item.product.id !== id);
+            updatedCartCount();
+            renderCart();
+        });
+
+        async function loadProducts() {
+        const response = await fetch("/api/products/");
+         products = await response.json();
+        showProducts(products);
+        }
+
+        function updatedCartCount() {
+            const total = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById("cart-count").textContent = total;
+        }
+
+        function renderCart() {
+            const box = document.getElementById("cart");
+            box.innerHTML = cart.map(item => `
+                <p>${item.product.name} × ${item.qty} - ₦${(item.product.price * item.qty).toLocaleString()}
+                <button class="remove-btn" data-remove="${item.product.id}">Remove</button>
+                    </p>
+            `).join("");
+
+            const total = cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+            document.getElementById("cart-total").textContent = `₦${total.toLocaleString()}`;
+        }
+
+        document.querySelectorAll("#buttons button").forEach(button => {
+            button.addEventListener("click", () => {
+                currentCategory = button.dataset.cat;
+                    applyFilters();
+                
+            });
+        });
+
+        document.getElementById("search").addEventListener("input", e => {
+            searchTerm = e.target.value.toLowerCase();
+          applyFilters();
+        });
+
+        document.getElementById("grid").addEventListener("click", e => {
+          const id = Number(e.target.dataset.id);
+          if (!id) return;
+            const existing = cart.find(item => item.product.id === id);
+            if (existing) {
+                existing.qty++
+            } else{
+                cart.push({product: products.find(p => p.id === id), qty: 1});
+            } 
+             updatedCartCount();
+             renderCart();
+            });
+
+            const csrfToken = "{{ csrf_token}}";
+
+            document.getElementById("place-order").addEventListener("click", async () => {
+                const message = document.getElementById("order-message");
+                if (cart.length === 0) {
+                    message.textContent = "Your cart is empty.";
+                    return;
+                }
+
+                const response = await fetch("/api/orders/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken,
+                    },
+                    body: JSON.stringify({
+                        customer_name: document.getElementById("customer-name").value,
+                        phone: document.getElementById("customer-phone").value,
+                        email: document.getElementById("customer-email").value,
+                        address: document.getElementById("customer-address").value,
+                        items: cart.map(item => ({ id: item.product.id, quantity: item.qty })),
+                    }),
+                });
+                
+                const result = await response.json();
+                if (response.ok) {
+                    message.textContent = "Redirecting to Paystack...";
+                    window.location.href = result.payment_url;
+                } else {
+                    message.textContent = result.error;
+                }
+            });
+           loadProducts();
+    </script>
+</body>
+</html>
