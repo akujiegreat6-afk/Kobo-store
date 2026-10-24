@@ -1,6 +1,6 @@
 venv/
 db.sqlite3
---pycache--/
+__pycache__/
 staticfiles/
 media/
 .env
