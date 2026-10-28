@@ -9,11 +9,12 @@
     <link rel="icon" type="image/svg+xml" href="{% static 'store/favicon.svg' %}">
 </head>
 <body>
-    <header class="topbar">
-         <h1>Kobo Supply</h1>
-    <p>Cart: <span id="cart-count">0</span> items</p>
 
-    <nav>
+    <header class="topbar">
+      <h1>Kobo Supply</h1>
+      <p>Cart: <span id="cart-count">0</span> items</p>
+
+      <nav>
         {%if user.is_authenticated %}
         <span>Hi, {{user.username}}</span>
         <form method="post" action="/accounts/logout/" style="display: inline;">
@@ -24,7 +25,7 @@
           <a href="/accounts/login/">Log in</a> | <a href="/signup/">Sign up</a>
           <a href="/my_orders/">My orders</a>
           {% endif %}
-    </nav>
+       </nav>
     </header>
    
     <main class="layout">
