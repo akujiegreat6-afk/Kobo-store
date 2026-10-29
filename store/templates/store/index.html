@@ -77,6 +77,7 @@
             ${p.image ? `<img class="thumb" src="${p.image}" alt="${p.name}">` : `<div class="thumb"></div>`}
             <h3>${p.name}</h3>
             <p>${p.category}</p>
+            ${p.description ? `<p class="desc"> ${p.description} </p>` : ""}
             <strong>₦${p.price.toLocaleString()}</strong>
             <p>${p.in_stock ? "" : "Out of stock"}</p>
             <button class="add-btn" data-id="${p.id}" ${p.in_stock ? "" : "disabled"}>
