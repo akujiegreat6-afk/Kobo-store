@@ -1,0 +1,146 @@
+[
+{
+  "model": "store.product",
+  "pk": 1,
+  "fields": {
+    "name": "Sneakers",
+    "category": "Fashion",
+    "price": 48000,
+    "description": "Enjoy a casual, sporty look with these versatile sneakers. Suitable for everyday outings, school, casual occasions, and leisure activities, they complement a wide range of outfits. Their practical design makes them a useful addition to any wardrobe, whether you're heading out with friends or going about your daily routine.",
+    "stock": 10,
+    "image": "products/Sneakers.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 2,
+  "fields": {
+    "name": "Desk lamp",
+    "category": "Home",
+    "price": 15500,
+    "description": "Create a comfortable and well-lit workspace with this practical desk lamp. Ideal for studying, reading, writing, and working at a desk, it provides focused lighting to support your everyday tasks. Place it on your study table, office desk, or bedside table for convenient illumination whenever you need it.",
+    "stock": 10,
+    "image": "products/Desk-lamp.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 3,
+  "fields": {
+    "name": "Smartwatch",
+    "category": "Accessories",
+    "price": 25000,
+    "description": "Combine modern style with everyday convenience using this smartwatch. Depending on the model, its features may include timekeeping, activity tracking, notifications, and fitness monitoring. Suitable for everyday wear, it helps you stay connected and keep track of selected activities without constantly checking your phone.",
+    "stock": 10,
+    "image": "products/Smart-watch2.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 4,
+  "fields": {
+    "name": "Ring light",
+    "category": "Home",
+    "price": 15000,
+    "description": "Improve your lighting for photos, videos, and online meetings with this useful ring light. Ideal for content creators, photographers, makeup enthusiasts, and people who attend virtual meetings, it helps provide more even illumination for a clearer appearance on camera. A useful addition to your home studio or workspace.",
+    "stock": 10,
+    "image": "products/Ring-light.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 5,
+  "fields": {
+    "name": "Laptop bag",
+    "category": "Bags",
+    "price": 10000,
+    "description": "Protect and carry your laptop conveniently with this practical laptop bag. Designed to help keep your laptop and essential accessories organized, it is suitable for students, professionals, business owners, and travelers. Its versatile design makes transporting your device between home, school, and the office easier.",
+    "stock": 10,
+    "image": "products/Laptop-bag.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 6,
+  "fields": {
+    "name": "HP EliteBook",
+    "category": "Accessories",
+    "price": 400000,
+    "description": "Boost your productivity with the HP EliteBook laptop. Designed with professional and business users in mind, the EliteBook range offers computing solutions for work, study, multitasking, and everyday productivity. Depending on the model and specifications, it can support activities such as document editing, web browsing, online meetings, and software development.",
+    "stock": 10,
+    "image": "products/HP-laptop.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 7,
+  "fields": {
+    "name": "Samsung",
+    "category": "Accessories",
+    "price": 450000,
+    "description": "Discover the convenience of Samsung technology with a device designed to support your everyday digital lifestyle. Depending on the model, you can enjoy features for communication, entertainment, photography, and productivity. A suitable option for users looking for reliable technology for work and personal use.",
+    "stock": 10,
+    "image": "products/Samsung.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 8,
+  "fields": {
+    "name": "Power bank",
+    "category": "Accessories",
+    "price": 20000,
+    "description": "Keep your devices powered while you're on the move with this convenient power bank. Ideal for travel, school, work, and outdoor activities, it provides a portable charging solution when a wall socket is unavailable. Carry it with you and enjoy greater convenience throughout your day.",
+    "stock": 10,
+    "image": "products/Power-bank.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 9,
+  "fields": {
+    "name": "Leather shoe",
+    "category": "Fashion",
+    "price": 50000,
+    "description": "Step out in style with these elegant leather shoes. Featuring a classic appearance, they complement both formal and smart-casual outfits. Suitable for office wear, business meetings, special occasions, and everyday professional settings, these shoes add a refined touch to your wardrobe.",
+    "stock": 10,
+    "image": "products/Leather-shoe.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 10,
+  "fields": {
+    "name": "Schoolbag",
+    "category": "Bags",
+    "price": 10000,
+    "description": "Carry your essentials comfortably with this practical schoolbag. Designed for students and everyday use, it provides space for books, notebooks, stationery, and other personal belongings. Its versatile design makes it suitable for school, college, travel, and daily activities.",
+    "stock": 10,
+    "image": "products/School-bag.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 11,
+  "fields": {
+    "name": "Redim",
+    "category": "Accessories",
+    "price": 50000,
+    "description": "Stay connected and enjoy everyday convenience with a Redmi smartphone. Whether you're browsing the internet, communicating with friends, taking pictures, or enjoying entertainment, Redmi devices offer features designed to support your daily digital needs. A practical choice for work, study, and personal use.",
+    "stock": 10,
+    "image": "products/Redmi.jpg.jpg"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 12,
+  "fields": {
+    "name": "Face Cap",
+    "category": "Fashion",
+    "price": 5000,
+    "description": "Complete your everyday look with this stylish face cap. Designed for casual wear, it provides a fashionable touch while helping shield your face from direct sunlight. Perfect for outings, sports, travel, and everyday activities, this cap combines style and practicality.",
+    "stock": 10,
+    "image": "products/Face-cap.jpg.jpg"
+  }
+}
+]
