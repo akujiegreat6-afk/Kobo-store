@@ -58,7 +58,10 @@
         </aside>
     </main>
     
-    
+    <dialog id="detail" class="detail">
+        <button class="close-btn" id="detail-close" aria-label="Close">x</button>
+        <div id="detail-body"></div>
+    </dialog>
     <script>
         let products = [];
         let currentCategory = "All";
@@ -78,6 +81,7 @@
             <h3>${p.name}</h3>
             <p>${p.category}</p>
             ${p.description ? `<p class="desc"> ${p.description} </p>` : ""}
+            <button class="link-btn" data-view="${p.id}">View details</button>
             <strong>₦${p.price.toLocaleString()}</strong>
             <p>${p.in_stock ? "" : "Out of stock"}</p>
             <button class="add-btn" data-id="${p.id}" ${p.in_stock ? "" : "disabled"}>
@@ -104,6 +108,17 @@
         function updatedCartCount() {
             const total = cart.reduce((sum, item) => sum + item.qty, 0);
             document.getElementById("cart-count").textContent = total;
+        }
+
+        function addToCart(id){
+            const existing = cart.find(item => item.product.id === id);
+            if(existing) {
+                existing.qty++;
+            } else{
+                cart.push({ product: products.find(p => p.id === id), qty: 1 });
+            }
+            updatedCartCount();
+            renderCart();
         }
 
         function renderCart() {
@@ -134,14 +149,35 @@
         document.getElementById("grid").addEventListener("click", e => {
           const id = Number(e.target.dataset.id);
           if (!id) return;
-            const existing = cart.find(item => item.product.id === id);
-            if (existing) {
-                existing.qty++
-            } else{
-                cart.push({product: products.find(p => p.id === id), qty: 1});
-            } 
-             updatedCartCount();
-             renderCart();
+            addToCart(id);
+            });
+
+            document.getElementById("grid").addEventListener("click", e => {
+                const id = Number(e.target.dataset.view);
+                if (!id) return;
+                const p = products.find(x => x.id === id);
+
+                document.getElementById("detail-body").innerHTML = `
+                ${p.image ? `<img class="detail-img" src="${p.image}" alt="${p.name}">` : ""}
+                    <h2>${p.name}</h2>
+                    <p>${p.category}</p>
+                    <strong>₦${p.price.toLocaleString()}</strong>
+                    <p>${p.description}</p>
+                    <button class="add-btn" data-popup-add="${p.id}">Add to Cart</button>
+
+                `;
+                document.getElementById("detail").showModal();
+            });
+
+            document.getElementById("detail").addEventListener("click", e => {
+                if (e.target.id === "detail-close" || e.target.id === "detail") {
+                    e.currentTarget.close();
+                }
+                const id = Number(e.target.dataset.popupAdd);
+                if (id) {
+                    addToCart(id);
+                    e.currentTarget.close();
+                }
             });
 
             const csrfToken = "{{ csrf_token}}";
