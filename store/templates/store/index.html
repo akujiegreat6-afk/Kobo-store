@@ -9,60 +9,93 @@
     <link rel="icon" type="image/svg+xml" href="{% static 'store/favicon.svg' %}">
 </head>
 <body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">Kobo<span>Supply</span></a>
 
-    <header class="topbar">
-      <h1>Kobo Supply</h1>
-      <p>Cart: <span id="cart-count">0</span> items</p>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search products">
+      <a class="search-btn" href="#products">Search</a>
+    </div>
 
-      <nav>
-        {%if user.is_authenticated %}
-        <span>Hi, {{user.username}}</span>
-        <form method="post" action="/accounts/logout/" style="display: inline;">
-         {% csrf_token %}
-        <button type="submit">Log out</button>
-        </form>
-          {% else %}
-          <a href="/accounts/login/">Log in</a> | <a href="/signup/">Sign up</a>
+    <details class="account">
+      <summary>{% if user.is_authenticated %}Hi, {{ user.username }}{% else %}Account{% endif %} ▾</summary>
+      <div class="menu">
+        {% if user.is_authenticated %}
           <a href="/my_orders/">My orders</a>
-          {% endif %}
-       </nav>
-    </header>
-   
-    <main class="layout">
-     <section>
-        <input id="search" placeholder="Search products">
-      
-       <div id="buttons">
-        <button data-cat="All">All</button>
-        <button data-cat="Bags">Bags</button>
-        <button data-cat="Tech">Tech</button>
-        <button data-cat="Fashion">Fashion</button>
-        <button data-cat="Home">Home</button>
-        <button data-cat="Accessories">Accessories</button>
-       </div>
+          <form method="post" action="/accounts/logout/">
+            {% csrf_token %}
+            <button type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a href="/accounts/login/">Log in</a>
+          <a href="/signup/">Sign up</a>
+        {% endif %}
+      </div>
+    </details>
 
-       <div id="grid"></div>
-     </section>
+    <button class="cart-btn" id="cart-btn" aria-label="Open cart">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+      </svg>
+      <span class="cart-label">Cart</span>
+      <span id="cart-count" class="badge">0</span>
+    </button>
+  </div>
 
-    <aside class="panel">
-      <h2>Your cart</h2>
-      <div id="cart"></div>
-      <p>Total: <strong id="cart-total">₦0</strong></p>
+  <nav class="cat-nav">
+    <div id="buttons">
+      <button data-cat="All">All</button>
+      <button data-cat="Bags">Bags</button>
+      <button data-cat="Tech">Tech</button>
+      <button data-cat="Fashion">Fashion</button>
+      <button data-cat="Home">Home</button>
+      <button data-cat="Accessories">Accessories</button>
+    </div>
+  </nav>
+</header>
 
-      <h3>Checkout</h3>  
-      <input id="customer-name" placeholder="Full name">
-      <input id="customer-phone" placeholder="Phone number">
-      <input id="customer-email" type="email" placeholder="Email address">
-      <textarea id="customer-address" placeholder="Delivery address"></textarea>
-      <button id="place-order">Place order</button>
-    <p id="order-message"></p> 
-        </aside>
-    </main>
-    
-    <dialog id="detail" class="detail">
-        <button class="close-btn" id="detail-close" aria-label="Close">x</button>
-        <div id="detail-body"></div>
-    </dialog>
+<main class="page">
+  <section class="hero">
+    <h2>Shop bags, tech, fashion and more</h2>
+    <p>Browse the collection and check out in a few taps.</p>
+    <a class="hero-btn" href="#products">Shop now</a>
+  </section>
+
+  <h2 class="section-title" id="products">Featured products</h2>
+  <div id="grid"></div>
+</main>
+
+
+<dialog id="cart-panel" class="drawer">
+  <div class="drawer-head">
+    <h2>Your cart</h2>
+    <button id="drawer-close" aria-label="Close">×</button>
+  </div>
+
+  <div id="cart"></div>
+  <p>Total: <strong id="cart-total">₦0</strong></p>
+  <button class="add-btn" id="checkout-btn" type="button">Checkout</button>
+
+  <div id="checkout-form" hidden>
+    <div id="checkout-form" hidden>
+  <h3>Checkout</h3>
+  <input id="customer-name" placeholder="Full name">
+  <input id="customer-phone" placeholder="Phone number">
+  <input id="customer-email" type="email" placeholder="Email address">
+  <textarea id="customer-address" placeholder="Delivery address"></textarea>
+  <button id="place-order" type="button">Place order</button>
+  <p id="order-message"></p>
+</div>
+  </div>
+</dialog>
+
+<dialog id="detail" class="detail">
+  <button class="close-btn" id="detail-close" aria-label="Close">×</button>
+  <div id="detail-body"></div>
+</dialog>
     <script>
         let products = [];
         let currentCategory = "All";
@@ -108,7 +141,7 @@
 
         function updatedCartCount() {
             const total = cart.reduce((sum, item) => sum + item.qty, 0);
-            document.getElementById("cart-count").textContent = total;
+            document.getElementById("cart-count").classList.toggle("hidden", total === 0);
         }
 
         function addToCart(id){
@@ -214,6 +247,15 @@
                 }
             });
            loadProducts();
+           const cartPanel = document.getElementById("cart-panel");
+           document.getElementById("cart-btn").addEventListener("click", () => cartPanel.showModal());
+           document.getElementById("drawer-close").addEventListener("click", () => cartPanel.close());
+           document.getElementById("checkout-btn").addEventListener("click", () => {
+           document.getElementById("checkout-form").hidden = false;
+});
+        cartPanel.addEventListener("click", e => {
+        if (e.target === cartPanel) cartPanel.close();
+});
     </script>
 </body>
 </html>
