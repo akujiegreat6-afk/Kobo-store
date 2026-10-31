@@ -38,7 +38,7 @@ def product_list(request):
 
 # Create your views here.
 @require_POST
-@login_required
+@login_required(login_url="/signup/")
 def checkout_page(request):
     return render(request, "store/checkout.html")
 
