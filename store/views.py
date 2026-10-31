@@ -10,6 +10,7 @@ from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def home(request):
@@ -29,6 +30,7 @@ def product_list(request):
             "description": p.description,
             "in_stock": p.in_stock,
             "image": p.image.url if p.image else "",
+            "stock": p.stock,
         }
         for p in products
     ]
@@ -36,6 +38,10 @@ def product_list(request):
 
 # Create your views here.
 @require_POST
+@login_required
+def checkout_page(request):
+    return render(request, "store/checkout.html")
+
 def create_order(request):
     try:
         data = json.loads(request.body)
@@ -140,16 +146,34 @@ def verify_payment(request):
         return render(request, "store/payment_result.html", {"ok": False, "message": "payment was not completed. Your order has not been paid."})
     
 def signup(request):
+    next_url = request.GET.get("next", "")
     if request.method == "POST":
       form = UserCreationForm(request.POST)
       if form.is_valid():
           user = form.save()
           login(request, user)
-          return redirect("/")
+          if url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+             return redirect(next_url)
+          return redirect("/shop/")
     else:
         form = UserCreationForm()
-    return render(request, "registration/signup.html", {"form": form})
+    return render(request, "registration/signup.html", {"form": form, "next": next_url})
+
 @login_required
 def my_orders(request):
     orders = Order.objects.filter(user=request.user).order_by("-created_at")
     return render(request, "store/my_orders.html", {"orders": orders})
+
+def cart_page(request):
+    return render(request, "store/cart.html")
+
+def checkout_page(request):
+    return render(request, "store/checkout.html")
+
+def home(request):
+    return render(request, "store/landing.html")
+
+def shop(request):
+    return render(request, "store/index.html")
+
+

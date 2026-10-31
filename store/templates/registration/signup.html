@@ -18,7 +18,7 @@
         {{form.as_p}}
         <button class="add-btn" type="submit">Creat account</button>
      </form>
-       <p>Already have an account? <a href="/accounts/login/">Log in</a></p>
+       <p>Already have an account? <a href="/accounts/login/{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a></p>
     </main>
 </body>
 </html>

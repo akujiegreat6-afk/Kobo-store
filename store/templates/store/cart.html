@@ -1,0 +1,62 @@
+{% extends "store/base.html" %}
+{% block title %}Your cart{% endblock %}
+
+{% block content %}
+<main class="page narrow">
+  <h2>Your cart</h2>
+  <div id="cart-items"></div>
+  <div class="cart-summary">
+    <p>Total: <strong id="cart-total">₦0</strong></p>
+    <a class="add-btn big-link" id="to-checkout" href="/checkout/">Checkout</a>
+  </div>
+  <p><a href="/">← Continue shopping</a></p>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function renderCart() {
+    const box = document.getElementById("cart-items");
+    const checkoutLink = document.getElementById("to-checkout");
+
+    if (cart.length === 0) {
+      box.innerHTML = "<p>Your cart is empty.</p>";
+      checkoutLink.hidden = true;
+      document.getElementById("cart-total").textContent = money(0);
+      return;
+    }
+
+    checkoutLink.hidden = false;
+    box.innerHTML = cart.map(item => `
+      <div class="cart-row">
+        ${item.product.image
+          ? `<img class="cart-img" src="${item.product.image}" alt="">`
+          : `<div class="cart-img"></div>`}
+        <div class="cart-info">
+          <strong>${item.product.name}</strong>
+          <span>${money(item.product.price)}</span>
+          <button class="link-btn" data-remove="${item.product.id}">Remove</button>
+        </div>
+        <div class="stepper">
+          <button data-dec="${item.product.id}" aria-label="Remove one">−</button>
+          <span>${item.qty}</span>
+          <button data-inc="${item.product.id}" aria-label="Add one">+</button>
+        </div>
+      </div>
+    `).join("");
+    document.getElementById("cart-total").textContent = money(cartTotal());
+  }
+
+  document.getElementById("cart-items").addEventListener("click", e => {
+    const inc = Number(e.target.dataset.inc);
+    const dec = Number(e.target.dataset.dec);
+    const rem = Number(e.target.dataset.remove);
+    if (inc) changeQty(inc, 1);
+    else if (dec) changeQty(dec, -1);
+    else if (rem) removeItem(rem);
+    renderCart();
+  });
+
+  renderCart();
+</script>
+{% endblock %}

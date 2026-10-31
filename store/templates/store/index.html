@@ -1,62 +1,26 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kobo Supply</title>
-    <link rel="stylesheet" href="{% static 'store/style.css' %}">
-    <link rel="icon" type="image/svg+xml" href="{% static 'store/favicon.svg' %}">
-</head>
-<body>
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="/">Kobo<span>Supply</span></a>
+{% extends "store/base.html" %}
 
-    <div class="search-wrap">
-      <input id="search" type="search" placeholder="Search products">
-      <a class="search-btn" href="#products">Search</a>
-    </div>
+{% block search %}
+<div class="search-wrap">
+  <input id="search" type="search" placeholder="Search products">
+  <a class="search-btn" href="#products">Search</a>
+</div>
+{% endblock %}
 
-    <details class="account">
-      <summary>{% if user.is_authenticated %}Hi, {{ user.username }}{% else %}Account{% endif %} ▾</summary>
-      <div class="menu">
-        {% if user.is_authenticated %}
-          <a href="/my_orders/">My orders</a>
-          <form method="post" action="/accounts/logout/">
-            {% csrf_token %}
-            <button type="submit">Log out</button>
-          </form>
-        {% else %}
-          <a href="/accounts/login/">Log in</a>
-          <a href="/signup/">Sign up</a>
-        {% endif %}
-      </div>
-    </details>
-
-    <button class="cart-btn" id="cart-btn" aria-label="Open cart">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-      </svg>
-      <span class="cart-label">Cart</span>
-      <span id="cart-count" class="badge">0</span>
-    </button>
+{% block subnav %}
+<nav class="cat-nav">
+  <div id="buttons">
+    <button data-cat="All">All</button>
+    <button data-cat="Bags">Bags</button>
+    <button data-cat="Tech">Tech</button>
+    <button data-cat="Fashion">Fashion</button>
+    <button data-cat="Home">Home</button>
+    <button data-cat="Accessories">Accessories</button>
   </div>
+</nav>
+{% endblock %}
 
-  <nav class="cat-nav">
-    <div id="buttons">
-      <button data-cat="All">All</button>
-      <button data-cat="Bags">Bags</button>
-      <button data-cat="Tech">Tech</button>
-      <button data-cat="Fashion">Fashion</button>
-      <button data-cat="Home">Home</button>
-      <button data-cat="Accessories">Accessories</button>
-    </div>
-  </nav>
-</header>
-
+{% block content %}
 <main class="page">
   <section class="hero">
     <h2>Shop bags, tech, fashion and more</h2>
@@ -68,194 +32,117 @@
   <div id="grid"></div>
 </main>
 
-
-<dialog id="cart-panel" class="drawer">
-  <div class="drawer-head">
-    <h2>Your cart</h2>
-    <button id="drawer-close" aria-label="Close">×</button>
-  </div>
-
-  <div id="cart"></div>
-  <p>Total: <strong id="cart-total">₦0</strong></p>
-  <button class="add-btn" id="checkout-btn" type="button">Checkout</button>
-
-  <div id="checkout-form" hidden>
-    <div id="checkout-form" hidden>
-  <h3>Checkout</h3>
-  <input id="customer-name" placeholder="Full name">
-  <input id="customer-phone" placeholder="Phone number">
-  <input id="customer-email" type="email" placeholder="Email address">
-  <textarea id="customer-address" placeholder="Delivery address"></textarea>
-  <button id="place-order" type="button">Place order</button>
-  <p id="order-message"></p>
-</div>
-  </div>
-</dialog>
-
 <dialog id="detail" class="detail">
-  <button class="close-btn" id="detail-close" aria-label="Close">×</button>
-  <div id="detail-body"></div>
+  <div class="detail-inner">
+    <button class="close-btn" id="detail-close" aria-label="Close">×</button>
+    <div id="detail-body"></div>
+  </div>
 </dialog>
-    <script>
-        let products = [];
-        let currentCategory = "All";
-        let searchTerm = "";
-        let cart = [];
-          
-        function applyFilters() {
-            const result = products.filter(p => (currentCategory === "All" || p.category === currentCategory) && (p.name.toLowerCase().includes(searchTerm)));
-            showProducts(result);
-        }
+{% endblock %}
 
-        function showProducts(list) {
-           const grid = document.getElementById("grid");
-        grid.innerHTML = list.map(p => `
-           <div class="card">
-            ${p.image ? `<img class="thumb" src="${p.image}" alt="${p.name}">` : `<div class="thumb"></div>`}
-            <h3>${p.name}</h3>
-            <p>${p.category}</p>
-            ${p.description ? `<p class="desc"> ${p.description} </p>` : ""}
-            <button class="link-btn" data-view="${p.id}">View details</button>
-            <strong>₦${p.price.toLocaleString()}</strong>
-            <p>${p.in_stock ? "" : "Out of stock"}</p>
-            <button class="add-btn" data-id="${p.id}" ${p.in_stock ? "" : "disabled"}>
-                Add to Cart
-            </button>
-            </div>
-            `).join("");
-        }
+{% block scripts %}
+<script>
+  let products = [];
+  let currentCategory = "All";
+  let searchTerm = "";
 
-        document.getElementById("cart").addEventListener("click", e => {
-            const id = Number(e.target.dataset.remove);
-            if (!id) return;
-            cart = cart.filter(item => item.product.id !== id);
-            updatedCartCount();
-            renderCart();
-        });
+  function cardAction(p) {
+    const item = cart.find(i => i.product.id === p.id);
+    if (!p.in_stock) return `<button class="add-btn" disabled>Out of stock</button>`;
+    if (!item) return `<button class="add-btn" data-id="${p.id}">Add to Cart</button>`;
+    return `<div class="stepper">
+      <button data-dec="${p.id}" aria-label="Remove one">−</button>
+      <span>${item.qty}</span>
+      <button data-inc="${p.id}" aria-label="Add one">+</button>
+    </div>`;
+  }
 
-        async function loadProducts() {
-        const response = await fetch("/api/products/");
-         products = await response.json();
-        showProducts(products);
-        }
+  function showProducts(list) {
+    const grid = document.getElementById("grid");
+    if (list.length === 0) {
+      grid.innerHTML = "<p>No products found.</p>";
+      return;
+    }
+    grid.innerHTML = list.map(p => `
+      <div class="card">
+        ${p.image ? `<img class="thumb" src="${p.image}" alt="${p.name}">` : `<div class="thumb"></div>`}
+        <h3>${p.name}</h3>
+        <p>${p.category}</p>
+        ${p.description ? `<p class="desc">${p.description}</p>` : ""}
+        <button class="link-btn" data-view="${p.id}">View details</button>
+        <strong>₦${p.price.toLocaleString()}</strong>
+        ${cardAction(p)}
+      </div>
+    `).join("");
+  }
 
-        function updatedCartCount() {
-            const total = cart.reduce((sum, item) => sum + item.qty, 0);
-            document.getElementById("cart-count").classList.toggle("hidden", total === 0);
-        }
+  function applyFilters() {
+    const result = products.filter(p =>
+      (currentCategory === "All" || p.category === currentCategory) &&
+      p.name.toLowerCase().includes(searchTerm)
+    );
+    showProducts(result);
+  }
+   const params = new URLSearchParams(window.location.search);
+  if (params.get("cat")) currentCategory = params.get("cat");
+  if (params.get("q")) {
+    searchTerm = params.get("q").toLowerCase();
+    document.getElementById("search").value = params.get("q");
+  }
+  async function loadProducts() {
+    const response = await fetch("/api/products/");
+    products = await response.json();
+    applyFilters();
+  }
 
-        function addToCart(id){
-            const existing = cart.find(item => item.product.id === id);
-            if(existing) {
-                existing.qty++;
-            } else{
-                cart.push({ product: products.find(p => p.id === id), qty: 1 });
-            }
-            updatedCartCount();
-            renderCart();
-        }
+  function openDetail(id) {
+    const p = products.find(x => x.id === id);
+    document.getElementById("detail-body").innerHTML = `
+      ${p.image ? `<img class="detail-img" src="${p.image}" alt="${p.name}">` : ""}
+      <h2>${p.name}</h2>
+      <p>${p.category}</p>
+      <strong>₦${p.price.toLocaleString()}</strong>
+      <p>${p.description}</p>
+      <button class="add-btn" data-popup-add="${p.id}" ${p.in_stock ? "" : "disabled"}>Add to Cart</button>
+    `;
+    document.getElementById("detail").showModal();
+  }
 
-        function renderCart() {
-            const box = document.getElementById("cart");
-            box.innerHTML = cart.map(item => `
-                <p>${item.product.name} × ${item.qty} - ₦${(item.product.price * item.qty).toLocaleString()}
-                <button class="remove-btn" data-remove="${item.product.id}">Remove</button>
-                    </p>
-            `).join("");
+  document.querySelectorAll("#buttons button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentCategory = btn.dataset.cat;
+      applyFilters();
+    });
+  });
 
-            const total = cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
-            document.getElementById("cart-total").textContent = `₦${total.toLocaleString()}`;
-        }
+  document.getElementById("search").addEventListener("input", e => {
+    searchTerm = e.target.value.toLowerCase();
+    applyFilters();
+  });
 
-        document.querySelectorAll("#buttons button").forEach(button => {
-            button.addEventListener("click", () => {
-                currentCategory = button.dataset.cat;
-                    applyFilters();
-                
-            });
-        });
+  document.getElementById("grid").addEventListener("click", e => {
+    const add = Number(e.target.dataset.id);
+    const inc = Number(e.target.dataset.inc);
+    const dec = Number(e.target.dataset.dec);
+    const view = Number(e.target.dataset.view);
+    if (add) { addToCart(products.find(p => p.id === add)); applyFilters(); }
+    else if (inc) { changeQty(inc, 1); applyFilters(); }
+    else if (dec) { changeQty(dec, -1); applyFilters(); }
+    else if (view) { openDetail(view); }
+  });
 
-        document.getElementById("search").addEventListener("input", e => {
-            searchTerm = e.target.value.toLowerCase();
-          applyFilters();
-        });
+  document.getElementById("detail").addEventListener("click", e => {
+    if (e.target.id === "detail-close" || e.target.id === "detail") {
+      e.currentTarget.close();
+    }
+    const id = Number(e.target.dataset.popupAdd);
+    if (id) {
+      addToCart(products.find(p => p.id === id));
+      applyFilters();
+      e.currentTarget.close();
+    }
+  });
 
-        document.getElementById("grid").addEventListener("click", e => {
-          const id = Number(e.target.dataset.id);
-          if (!id) return;
-            addToCart(id);
-            });
-
-            document.getElementById("grid").addEventListener("click", e => {
-                const id = Number(e.target.dataset.view);
-                if (!id) return;
-                const p = products.find(x => x.id === id);
-
-                document.getElementById("detail-body").innerHTML = `
-                ${p.image ? `<img class="detail-img" src="${p.image}" alt="${p.name}">` : ""}
-                    <h2>${p.name}</h2>
-                    <p>${p.category}</p>
-                    <strong>₦${p.price.toLocaleString()}</strong>
-                    <p>${p.description}</p>
-                    <button class="add-btn" data-popup-add="${p.id}">Add to Cart</button>
-
-                `;
-                document.getElementById("detail").showModal();
-            });
-
-            document.getElementById("detail").addEventListener("click", e => {
-                if (e.target.id === "detail-close" || e.target.id === "detail") {
-                    e.currentTarget.close();
-                }
-                const id = Number(e.target.dataset.popupAdd);
-                if (id) {
-                    addToCart(id);
-                    e.currentTarget.close();
-                }
-            });
-
-            const csrfToken = "{{ csrf_token}}";
-
-            document.getElementById("place-order").addEventListener("click", async () => {
-                const message = document.getElementById("order-message");
-                if (cart.length === 0) {
-                    message.textContent = "Your cart is empty.";
-                    return;
-                }
-
-                const response = await fetch("/api/orders/", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRFToken": csrfToken,
-                    },
-                    body: JSON.stringify({
-                        customer_name: document.getElementById("customer-name").value,
-                        phone: document.getElementById("customer-phone").value,
-                        email: document.getElementById("customer-email").value,
-                        address: document.getElementById("customer-address").value,
-                        items: cart.map(item => ({ id: item.product.id, quantity: item.qty })),
-                    }),
-                });
-                
-                const result = await response.json();
-                if (response.ok) {
-                    message.textContent = "Redirecting to Paystack...";
-                    window.location.href = result.payment_url;
-                } else {
-                    message.textContent = result.error;
-                }
-            });
-           loadProducts();
-           const cartPanel = document.getElementById("cart-panel");
-           document.getElementById("cart-btn").addEventListener("click", () => cartPanel.showModal());
-           document.getElementById("drawer-close").addEventListener("click", () => cartPanel.close());
-           document.getElementById("checkout-btn").addEventListener("click", () => {
-           document.getElementById("checkout-form").hidden = false;
-});
-        cartPanel.addEventListener("click", e => {
-        if (e.target === cartPanel) cartPanel.close();
-});
-    </script>
-</body>
-</html>
+  loadProducts();
+</script>
+{% endblock %}

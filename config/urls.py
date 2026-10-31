@@ -35,7 +35,10 @@ urlpatterns = [
     path("payment/verify/", views.verify_payment),
     path("accounts/", include("django.contrib.auth.urls")),
     path("signup/", views.signup),
-    path("my_orders/", views.my_orders)
+    path("my_orders/", views.my_orders),
+    path("cart/", views.cart_page),
+    path("checkout/", views.checkout_page),
+    path('shop/', views.shop, name='shop')
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -136,7 +136,7 @@ MAILERS = {
     },
 }
 PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")
-LOGIN_REDIRECT_URL = "/"
+LOGIN_REDIRECT_URL = "/shop/"
 LOGOUT_REDIRECT_URL = "/"
 
 if not DEBUG:

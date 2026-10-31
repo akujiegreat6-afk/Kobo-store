@@ -1,0 +1,91 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Kobo Supply{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{% static 'store/favicon.svg' %}"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/">Kobo<span>Supply</span></a>
+
+        {% block search %}{% endblock %}
+        <details class="account">
+          <summary>
+            {% if user.is_authenticated %}
+            Hi, {{ user.username }}
+            {% else %}
+            Account
+            {% endif %} ▾
+          </summary>
+          <div class="menu">
+            {% if user.is_authenticated %}
+            <a href="/my_orders/">My orders</a>
+            <form method="post" action="/accounts/logout/">
+              {% csrf_token %}
+              <button type="submit">Log out</button>
+            </form>
+            {% else %}
+            <a href="/accounts/login/"> Log in</a>
+            <a href="/signup/">Sign up</a>
+            {% endif %}
+          </div>
+        </details>
+
+        <a class="cart-btn" href="/cart/" aria-label="Cart">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path
+              d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"
+            />
+          </svg>
+          <span class="cart-label">Cart</span>
+          <span class="badge js-cart-count hidden">0</span>
+        </a>
+      </div>
+      {% block subnav %}{% endblock %}
+    </header>
+    {% block content %}{% endblock %}
+
+    <a class="fab-cart" href="/cart/" aria-label="Open cart">
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="9" cy="21" r="1" />
+        <circle cx="20" cy="21" r="1" />
+        <path
+          d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"
+        />
+      </svg>
+      <span class="badge js-cart-count hidden">0</span>
+    </a>
+
+    <script src="{% static 'store/cart.js' %}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

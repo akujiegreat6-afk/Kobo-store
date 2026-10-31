@@ -1,0 +1,60 @@
+{% extends "store/base.html" %}
+{% block title %}Welcome to Kobo Supply{% endblock %}
+
+{% block content %}
+<main class="landing">
+  <section class="landing-hero">
+    <h1>Everything you need, in one place</h1>
+    <p>Bags, tech, fashion, home and accessories. Create a free account to start shopping.</p>
+    <div class="landing-cta">
+      <a class="hero-btn" href="/shop/">Shop now</a>
+      <a class="hero-btn ghost" href="/signup/">Create account</a>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <h2>Shop by category</h2>
+    <div class="cat-tiles">
+      <a class="cat-tile" href="/shop/?cat=Bags">Bags</a>
+      <a class="cat-tile" href="/shop/?cat=Tech">Tech</a>
+      <a class="cat-tile" href="/shop/?cat=Fashion">Fashion</a>
+      <a class="cat-tile" href="/shop/?cat=Home">Home</a>
+      <a class="cat-tile" href="/shop/?cat=Accessories">Accessories</a>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <h2>A taste of what's inside</h2>
+    <div class="preview-grid" id="preview"></div>
+    <p class="center"><a class="add-btn big-link" href="/shop/">Browse all product</a></p>
+  </section>
+
+  <section class="landing-section center">
+    <p>Secure payments powered by Paystack</p>
+  </section>
+</main>
+{% endblock %}
+
+{% block search %}
+<form class="search-wrap" action="/shop/" method="get">
+  <input name="q" type="search" placeholder="Search products">
+  <button class="search-btn" type="submit">Search</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function loadPreview() {
+    const res = await fetch("/api/products/");
+    const products = await res.json();
+    document.getElementById("preview").innerHTML = products.slice(0, 4).map(p => `
+      <div class="card">
+        ${p.image ? `<img class="thumb" src="${p.image}" alt="${p.name}">` : `<div class="thumb"></div>`}
+        <h3>${p.name}</h3>
+        <strong>₦${p.price.toLocaleString()}</strong>
+      </div>
+    `).join("");
+  }
+  loadPreview();
+</script>
+{% endblock %}

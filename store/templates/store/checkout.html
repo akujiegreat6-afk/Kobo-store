@@ -1,0 +1,64 @@
+{% extends "store/base.html" %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<main class="page narrow">
+  <h2>Checkout</h2>
+  <div id="summary"></div>
+
+  <input id="customer-name" placeholder="Full name">
+  <input id="customer-phone" placeholder="Phone number">
+  <input id="customer-email" type="email" placeholder="Email address" value="{{ user.email }}">
+  <textarea id="customer-address" placeholder="Delivery address"></textarea>
+
+  <button class="add-btn big-link" id="place-order" type="button">Place order</button>
+  <p id="order-message"></p>
+  <p><a href="/cart/">← Back to cart</a></p>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const csrfToken = "{{ csrf_token }}";
+
+  if (cart.length === 0) {
+    window.location.href = "/cart/";
+  }
+
+  document.getElementById("summary").innerHTML =
+    cart.map(item => `<p>${item.product.name} × ${item.qty} - ${money(item.product.price * item.qty)}</p>`).join("") +
+    `<p>Total: <strong>${money(cartTotal())}</strong></p>`;
+
+  document.getElementById("place-order").addEventListener("click", async () => {
+    const message = document.getElementById("order-message");
+    if (cart.length === 0) {
+      message.textContent = "Your cart is empty.";
+      return;
+    }
+
+    const response = await fetch("/api/orders/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrfToken,
+      },
+      body: JSON.stringify({
+        customer_name: document.getElementById("customer-name").value,
+        phone: document.getElementById("customer-phone").value,
+        email: document.getElementById("customer-email").value,
+        address: document.getElementById("customer-address").value,
+        items: cart.map(item => ({ id: item.product.id, quantity: item.qty })),
+      }),
+    });
+
+    const result = await response.json();
+    if (response.ok) {
+      message.textContent = "Redirecting to Paystack...";
+      clearCart();
+      window.location.href = result.payment_url;
+    } else {
+      message.textContent = result.error;
+    }
+  });
+</script>
+{% endblock %}
