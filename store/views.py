@@ -1,6 +1,8 @@
 import json
 import uuid
 import requests
+import hmac
+import hashlib
 from django.db import transaction
 from django.views.decorators.http import require_POST
 from .models import Order, OrderItem
@@ -11,6 +13,10 @@ from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.shortcuts import render, redirect, get_object_or_404
+from django.http import JsonResponse, HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 
 
 def home(request):
@@ -116,11 +122,12 @@ def verify_payment(request):
     reference = request.GET.get("reference", "")
     order = Order.objects.filter(reference=reference).first()
     if order is None:
-        return render(request, "store/payment_result.html", 
+        return render(request, "store/payment_result.html",
                       {"ok": False, "message": "We could not find that order."}, status=404)
-    if order.status != "paid":
+
+    if order.status == "pending":
         try:
-            response = requests.get (
+            response = requests.get(
                 f"https://api.paystack.co/transaction/verify/{reference}",
                 headers={"Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}"},
                 timeout=20,
@@ -128,22 +135,24 @@ def verify_payment(request):
             result = response.json()
         except (requests.RequestException, ValueError):
             return render(request, "store/payment_result.html",
-                          {"ok": False, "message": "We could not confirm your payment right now. please  contact us with your oredr number."},
+                          {"ok": False, "message": "We could not confirm your payment right now. Please contact us with your order number."},
                           status=502)
+
         data = result.get("data") or {}
-        paid_ok = (result.get("status") is True) and (data.get("status") ==  "success") and (data.get("amount") == order.total * 100 )
-
+        paid_ok = (
+            result.get("status") is True
+            and data.get("status") == "success"
+            and data.get("amount") == order.total * 100
+        )
         if paid_ok:
-            order.status = "paid"
-            order.save()
-            for item in order.items.all():
-              product = item.product
-              product.stock = max(0, item.product.stock- item.quantity) 
-              product.save() 
+            mark_order_paid(order)
+            order.refresh_from_db()
 
-        if order.status == "paid":
-            return render(request, "store/payment_result.html", {"ok": True, "message": f"payment received. Your oredr {order.id} is confirmed. "})
-        return render(request, "store/payment_result.html", {"ok": False, "message": "payment was not completed. Your order has not been paid."})
+    if order.status in PAID_STATES:
+        return render(request, "store/payment_result.html",
+                      {"ok": True, "message": f"Payment received. Your order {order.id} is confirmed."})
+    return render(request, "store/payment_result.html",
+                  {"ok": False, "message": "Payment was not completed. Your order has not been paid."})
     
 def signup(request):
     next_url = request.GET.get("next", "")
@@ -175,5 +184,72 @@ def home(request):
 
 def shop(request):
     return render(request, "store/index.html")
+def product_detail(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    similar = Product.objects.filter(category=product.category).exclude(pk=pk)[:4]
+    product_data = {
+        "id": product.id,
+        "name": product.name,
+        "price": product.price,
+        "image": product.image.url if product.image else "",
+        "stock": product.stock,
+    }
+    return render(request, "store/product.html",
+                  {"product": product, "similar": similar, "product_data": product_data})
+
+TRACK_STEPS = [
+    ("pending", "Order placed"),
+    ("paid", "Payment confirmed"),
+    ("processing", "Processing"),
+    ("shipped", "Shipped"),
+    ("delivered", "Delivered"),
+]
 
 
+@login_required
+def track_order(request, pk):
+    order = get_object_or_404(Order, pk=pk, user=request.user)
+    keys = [k for k, _ in TRACK_STEPS]
+    current = keys.index(order.status) if order.status in keys else 0
+    steps = [
+        {"label": label, "done": i <= current, "current": i == current}
+        for i, (_, label) in enumerate(TRACK_STEPS)
+    ]
+    return render(request, "store/track.html",
+                  {"order": order, "steps": steps, "cancelled": order.status == "cancelled"})
+
+PAID_STATES = {"paid", "processing", "shipped", "delivered"}
+
+def mark_order_paid(order):
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order.pk)
+        if order.status != "pending":
+            return
+        order.status = "paid"
+        order.save()
+        for item in order.items.select_related("product"):
+            product = item.product
+            product.stock = max(0, product.stock - item.quantity)
+            product.save()
+
+@csrf_exempt
+@require_POST
+def paystack_webhook(request):
+    secret = settings.PAYSTACK_SECRET_KEY
+    signature = request.headers.get("x-paystack-signature", "")
+    expected = hmac.new(secret.encode(), request.body, hashlib.sha512).hexdigest()
+    if not secret or not hmac.compare_digest(signature, expected):
+        return HttpResponse(status=401)
+
+    try:
+        event = json.loads(request.body)
+    except json.JSONDecodeError:
+        return HttpResponse(status=400)
+
+    if event.get("event") == "charge.success":
+        data = event.get("data") or {}
+        order = Order.objects.filter(reference=data.get("reference")).first()
+        if order and data.get("status") == "success" and data.get("amount") == order.total * 100:
+            mark_order_paid(order)
+
+    return HttpResponse(status=200)

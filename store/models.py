@@ -17,6 +17,14 @@ class Product(models.Model):
         return self.name
 # Create your models here.
 class Order(models.Model):
+    STATUS_CHOICES = [
+            ("pending", "Pending payment"),
+            ("paid", "Paid"),
+            ("processing", "Processing"),
+            ("shipped", "Shipped"),
+            ("delivered", "Delivered"),
+            ("cancelled", "Cancelled"),
+        ]
     customer_name = models.CharField(max_length=120)
     phone = models.CharField(max_length=30)
     address = models.TextField()
@@ -24,7 +32,7 @@ class Order(models.Model):
     reference = models.CharField(max_length=100, blank=True)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
     total = models.PositiveIntegerField(default=0)
-    status = models.CharField(max_length=20, default='pending')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

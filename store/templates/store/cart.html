@@ -7,7 +7,14 @@
   <div id="cart-items"></div>
   <div class="cart-summary">
     <p>Total: <strong id="cart-total">₦0</strong></p>
+    {% if user.is_authenticated %}
     <a class="add-btn big-link" id="to-checkout" href="/checkout/">Checkout</a>
+    {% else %}
+     <p class="notice">You need an account to check out.
+        <a href="/signup/?next=/checkout/">Create an account</a> or
+        <a href="/accounts/login/?next=/checkout/">log in</a>. Your cart will be waiting.</p>
+      <a class="add-btn big-link" id="to-checkout" href="/signup/?next=/checkout/">Create account to check out</a>
+    {% endif %}
   </div>
   <p><a href="/">← Continue shopping</a></p>
 </main>

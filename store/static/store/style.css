@@ -580,3 +580,135 @@ button {
   cursor: pointer;
   font: inherit;
 }
+.auth-card {
+  max-width: 420px;
+}
+.field {
+  margin-bottom: 14px;
+}
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.field input {
+  width: 100%;
+}
+.field-error {
+  color: #d23b3b;
+  font-size: 0.88rem;
+  margin: 6px 0 0;
+}
+.form-error {
+  background: #fdecec;
+  border: 1px solid #f5b5b5;
+  color: #a12626;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+.pw-wrap {
+  position: relative;
+}
+.pw-wrap input {
+  padding-right: 44px;
+}
+.pw-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: #5b6a62;
+  padding: 6px;
+  border-radius: 6px;
+}
+.pw-toggle.on {
+  color: var(--accent);
+}
+.notice {
+  background: #fff6e0;
+  border: 1px solid #f2d48a;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.product-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-bottom: 32px;
+}
+.product-img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--line);
+}
+.price-big {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin: 8px 0;
+}
+.muted {
+  color: #5b6a62;
+  margin: 0;
+}
+.card-link {
+  text-decoration: none;
+  color: inherit;
+}
+.link-btn {
+  text-decoration: none;
+}
+@media (max-width: 700px) {
+  .product-page {
+    grid-template-columns: 1fr;
+  }
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+.timeline li {
+  position: relative;
+  padding: 0 0 22px 34px;
+  color: #8a968f;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #fff;
+}
+.timeline li::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 20px;
+  width: 2px;
+  height: calc(100% - 18px);
+  background: var(--line);
+}
+.timeline li:last-child::after {
+  display: none;
+}
+.timeline li.done {
+  color: var(--ink);
+}
+.timeline li.done::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.timeline li.current {
+  font-weight: 700;
+}

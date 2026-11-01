@@ -52,6 +52,10 @@
     });
 
     const result = await response.json();
+        if (response.status === 401) {
+      window.location.href = "/signup/?next=/checkout/";
+      return;
+    }
     if (response.ok) {
       message.textContent = "Redirecting to Paystack...";
       clearCart();

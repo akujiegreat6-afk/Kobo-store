@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Payment result</title>
-</head>
-<body>
-    <h1>{% if ok %}Thank you!{% else %}payment not completed{% endif %}</h1>
-    <p>{{ message }}</p>
-    <a href="/">Back to the store</a>
-</body>
-</html>
+{% extends "store/base.html" %}
+{% block title %}Payment result{% endblock %}
+
+{% block content %}
+<main class="page narrow">
+  <h2>{% if ok %}Thank you!{% else %}Payment not completed{% endif %}</h2>
+  <p>{{ message }}</p>
+  {% if ok %}<p><a href="/my_orders/">Track your order</a></p>{% endif %}
+  <p><a href="/">Back to the store</a></p>
+</main>
+{% endblock %}

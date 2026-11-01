@@ -1,0 +1,28 @@
+{% extends "store/base.html" %}
+{% load humanize %}
+{% block title %}Track order {{ order.id }}{% endblock %}
+
+{% block content %}
+<main class="page narrow">
+  <p><a href="/my_orders/">← My orders</a></p>
+  <h2>Order {{ order.id }}</h2>
+  <p>Placed {{ order.created_at|date:"j M Y, g:i A" }} · Total ₦{{ order.total|intcomma }}</p>
+
+  {% if cancelled %}
+    <p class="notice">This order was cancelled.</p>
+  {% else %}
+    <ol class="timeline">
+      {% for step in steps %}
+        <li class="{% if step.done %}done{% endif %} {% if step.current %}current{% endif %}">{{ step.label }}</li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+
+  <h3>Items</h3>
+  <ul>
+    {% for item in order.items.all %}<li>{{ item.quantity }} × {{ item.product.name }}</li>{% endfor %}
+  </ul>
+  <h3>Delivery address</h3>
+  <p>{{ order.address|linebreaksbr }}</p>
+</main>
+{% endblock %}

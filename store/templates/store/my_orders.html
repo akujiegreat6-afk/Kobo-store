@@ -1,34 +1,22 @@
-{% load static %}
+{% extends "store/base.html" %}
 {% load humanize %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My orders</title>
-    <link rel="stylesheet" href="{% static 'store/style.css' %}">
-</head>
-<body>
-    <header class="topbar">
-        <h1>Kobo Supply</h1>
-         <a href="/" style="color: #fff;">Back to store</a>
-    </header>
-    <main style="max-width: 700px; margin: 24px auto; padding: 0 16px;">
-        <h2>My orders</h2>
-        {% for order in orders %}
-        <div class="card" style="margin-bottom: 14px;">
-            <h3>Order {{order.id }} . {{ order.status }}</h3>
-            <p>{{order.created_at|date:"j M Y, g:i A"}}</p>
-            <ul>
-                {% for item in order.items.all %}
-                <li>{{ item.quantity }} × {{ item.product.name}}</li>
-                {% endfor %}
-            </ul>
-            <strong>₦{{ order.total|intcomma }}</strong>
-        </div>
-        {% empty %}
-        <p>You have no orders yet.</p>
-        {% endfor %}
-    </main>
-</body>
-</html>
+{% block title %}My orders{% endblock %}
+
+{% block content %}
+<main class="page narrow">
+  <h2>My orders</h2>
+  {% for order in orders %}
+    <div class="card" style="margin-bottom:14px;">
+      <h3>Order {{ order.id }} · {{ order.get_status_display }}</h3>
+      <p>{{ order.created_at|date:"j M Y, g:i A" }}</p>
+      <ul>
+        {% for item in order.items.all %}<li>{{ item.quantity }} × {{ item.product.name }}</li>{% endfor %}
+      </ul>
+      <strong>₦{{ order.total|intcomma }}</strong>
+      <p><a href="/track/{{ order.id }}/">Track order</a></p>
+    </div>
+  {% empty %}
+    <p>You have no orders yet.</p>
+  {% endfor %}
+</main>
+{% endblock %}
