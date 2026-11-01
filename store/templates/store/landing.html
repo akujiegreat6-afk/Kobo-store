@@ -48,11 +48,11 @@
     const res = await fetch("/api/products/");
     const products = await res.json();
     document.getElementById("preview").innerHTML = products.slice(0, 4).map(p => `
-      <div class="card">
+      <a class="card card-link" href="/product/${p.id}/">
         ${p.image ? `<img class="thumb" src="${p.image}" alt="${p.name}">` : `<div class="thumb"></div>`}
         <h3>${p.name}</h3>
         <strong>₦${p.price.toLocaleString()}</strong>
-      </div>
+      </a>
     `).join("");
   }
   loadPreview();

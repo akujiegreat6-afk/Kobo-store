@@ -28,7 +28,8 @@
     <a class="hero-btn" href="#products">Shop now</a>
   </section>
 
-  <h2 class="section-title" id="products">Featured products</h2>
+  <h2 class="section-title" id="products">All products</h2>
+  <p id="filter-note" class="muted"></p>
   <div id="grid"></div>
 </main>
 {% endblock %}
@@ -69,7 +70,20 @@
     `).join("");
   }
 
+    function updateCategoryUI() {
+    document.querySelectorAll("#buttons button").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.cat === currentCategory);
+    });
+    document.getElementById("products").textContent =
+      currentCategory === "All" ? "All products" : currentCategory;
+    document.getElementById("filter-note").innerHTML =
+      (searchTerm && currentCategory !== "All")
+        ? `Searching in ${currentCategory} only. <button class="text-btn" id="search-all">Search all categories</button>`
+        : "";
+  }
+
   function applyFilters() {
+    updateCategoryUI();
     const result = products.filter(p =>
       (currentCategory === "All" || p.category === currentCategory) &&
       p.name.toLowerCase().includes(searchTerm)
@@ -107,6 +121,13 @@
     if (add) { addToCart(products.find(p => p.id === add)); applyFilters(); }
     else if (inc) { changeQty(inc, 1); applyFilters(); }
     else if (dec) { changeQty(dec, -1); applyFilters(); }
+  });
+
+    document.getElementById("filter-note").addEventListener("click", e => {
+    if (e.target.id === "search-all") {
+      currentCategory = "All";
+      applyFilters();
+    }
   });
 
   loadProducts();
