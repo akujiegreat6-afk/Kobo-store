@@ -291,6 +291,15 @@ body {
   margin: 0;
   font-size: 1rem;
 }
+.card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
 .card:hover {
   transform: translateY(-3px);
   box-shadow: 0.12s;
@@ -300,11 +309,6 @@ body {
   display: block;
   font-size: 1.1rem;
   color: var(--accent);
-}
-.card .link-btn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
 }
 .card .add-btn,
 .card .stepper {

@@ -60,10 +60,10 @@
     grid.innerHTML = list.map(p => `
       <div class="card">
         ${p.image ? `<img class="thumb" src="${p.image}" alt="${p.name}">` : `<div class="thumb"></div>`}
-        <h3>${p.name}</h3>
+        <h3><a href="/product/${p.id}/">${p.name}</a></h3>
         <p>${p.category}</p>
         ${p.description ? `<p class="desc">${p.description}</p>` : ""}
-        <a class="link-btn" href="/product/${p.id}/">View details</a>
+        <a class="link-btn" href="/product/${p.id}/"></a>
         <strong>₦${p.price.toLocaleString()}</strong>
         ${cardAction(p)}
       </div>

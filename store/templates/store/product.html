@@ -23,12 +23,19 @@
   {% if similar %}
     <h2 class="section-title">Similar products</h2>
     <div class="preview-grid">
-      {% for p in similar %}
-        <a class="card card-link" href="/product/{{ p.id }}/">
+            {% for p in similar %}
+        <div class="card">
           {% if p.image %}<img class="thumb" src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}<div class="thumb"></div>{% endif %}
-          <h3>{{ p.name }}</h3>
+          <h3><a href="/product/{{ p.id }}/">{{ p.name }}</a></h3>
           <strong>₦{{ p.price|intcomma }}</strong>
-        </a>
+          {% if p.in_stock %}
+            <button class="add-btn sim-add" data-id="{{ p.id }}" data-name="{{ p.name }}"
+                    data-price="{{ p.price }}" data-stock="{{ p.stock }}"
+                    data-image="{% if p.image %}{{ p.image.url }}{% endif %}">Add to Cart</button>
+          {% else %}
+            <button class="add-btn" disabled>Out of stock</button>
+          {% endif %}
+        </div>
       {% endfor %}
     </div>
   {% endif %}
